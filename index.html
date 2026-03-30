@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gems | 간접의문문 마스터 퀴즈</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap');
+        body { font-family: 'Pretendard', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
+        .option-btn { transition: all 0.2s ease; }
+        .option-btn:active { transform: scale(0.98); }
+        .correct { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-8 px-4 md:py-12">
+
+    <header class="w-full max-w-2xl text-center mb-8">
+        <div class="inline-block bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-sm font-bold mb-3">Gems English Lab</div>
+        <h1 class="text-3xl md:text-4xl font-extrabold text-slate-800 mb-2">📝 간접의문문 마스터</h1>
+        <p class="text-slate-500 font-medium">해석과 함께 어순 완벽 정복 (오답 노트 포함)</p>
+    </header>
+
+    <main class="w-full max-w-2xl">
+        <!-- Lesson Section -->
+        <div id="lesson-section" class="bg-white rounded-3xl shadow-xl p-8 mb-6 border border-slate-100 fade-in">
+            <h2 class="text-xl font-bold text-slate-800 mb-5 flex items-center"><span class="mr-2 text-2xl">💡</span> 핵심 포인트</h2>
+            <div class="space-y-3 text-slate-700 mb-8">
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-sm">
+                    <strong>1. 기본:</strong> 의문사 + 주어 + 동사 (의·주·동)<br>
+                    <strong>2. 접속사:</strong> 의문사 없을 땐 <strong>if/whether</strong> (~인지 아닌지)<br>
+                    <strong>3. 생각동사:</strong> think 등은 <strong>의문사 문두 이동</strong>
+                </div>
+            </div>
+            <button onclick="startQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg transition-all">학습 시작하기</button>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="quiz-section" class="hidden">
+            <div class="flex justify-between items-end mb-2 px-2">
+                <span id="question-number" class="text-indigo-600 font-bold text-sm uppercase">Question 1 / 10</span>
+                <span id="score-display" class="text-slate-400 text-xs font-bold">SCORE: 0</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 mb-8">
+                <div id="progress-bar" class="bg-indigo-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <div id="question-container" class="bg-white rounded-3xl shadow-2xl p-6 md:p-10 border border-slate-100 fade-in">
+                <div class="mb-10">
+                    <p id="question-text" class="text-xl md:text-2xl text-slate-800 font-bold mb-4"></p>
+                    <div class="flex items-start bg-indigo-50 p-4 rounded-2xl border-l-4 border-indigo-400">
+                        <p id="translation-text" class="text-sm md:text-base text-indigo-700 font-medium"></p>
+                    </div>
+                </div>
+                <div id="options-container" class="space-y-3"></div>
+                <div id="feedback" class="hidden mt-8 p-6 rounded-2xl border-2 border-dashed">
+                    <p id="feedback-message" class="font-bold text-lg mb-2"></p>
+                    <p id="explanation" class="text-slate-600 text-sm md:text-base leading-relaxed"></p>
+                    <button id="next-btn" onclick="nextQuestion()" class="mt-6 w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-black">다음 문제로 →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div id="result-section" class="hidden w-full">
+            <div class="bg-white rounded-3xl shadow-2xl p-10 text-center border border-slate-100 fade-in mb-6">
+                <h2 class="text-3xl font-bold text-slate-800 mb-2">테스트 결과</h2>
+                <div class="text-7xl font-black text-indigo-600 my-6" id="final-score">0 / 100</div>
+                <p id="result-message" class="text-slate-600 mb-6"></p>
+                <button onclick="location.reload()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-8 rounded-xl transition-all">다시 도전</button>
+            </div>
+
+            <!-- Incorrect Answers Review (오답 노트) -->
+            <div id="wrong-answers-container" class="fade-in">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 px-2">🚩 나의 오답 노트</h3>
+                <div id="wrong-answers-list" class="space-y-4"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const quizData = [
+            { question: "I am not sure ________ announced.", translation: "나는 결과가 언제 발표될지 확신이 서지 않는다.", options: ["when will the results be", "when the results will be"], answer: 1, explanation: "간접의문문의 어순은 [의문사+주어+동사]입니다." },
+            { question: "Can you tell me ________ the library opens on Sundays?", translation: "도서관이 일요일에 문을 여는지 나에게 말해줄 수 있나요?", options: ["if", "that"], answer: 0, explanation: "~인지 아닌지를 묻는 간접의문문에는 if/whether가 필요합니다." },
+            { question: "The detective wondered who ________ the door open.", translation: "형사는 누가 문을 열어두었는지 궁금해했다.", options: ["did leave", "left"], answer: 1, explanation: "의문사가 주어인 경우 바로 뒤에 동사 과거형을 씁니다." },
+            { question: "It is important to remember how much ________.", translation: "환경이 얼마나 중요한지 기억하는 것이 중요하다.", options: ["does the environment matter", "the environment matters"], answer: 1, explanation: "how much가 의문사 덩어리이며 뒤에 [주어+동사(s)]가 옵니다." },
+            { question: "________ will win the final match?", translation: "당신은 누가 결승전에서 이길 것이라고 생각하나요?", options: ["Do you think who", "Who do you think"], answer: 1, explanation: "think류 동사는 의문사를 문두로 보냅니다." },
+            { question: "Why do you believe ________ such a radical decision?", translation: "당신은 왜 그가 그런 급진적인 결정을 내렸다고 믿나요?", options: ["did he make", "he made"], answer: 1, explanation: "의문사가 앞에 나갔어도 주절 뒤는 [주어+동사] 어순입니다." },
+            { question: "I asked him where ________ before the meeting started.", translation: "나는 회의가 시작되기 전에 그가 어디에 있었는지 물었다.", options: ["had he been", "he had been"], answer: 1, explanation: "과거보다 이전 시점은 과거완료(had p.p.)를 씁니다." },
+            { question: "She didn't explain why ________ late for the rehearsal yesterday.", translation: "그녀는 왜 어제 리허설에 늦었는지 설명하지 않았다.", options: ["she is", "was she", "she was"], answer: 2, explanation: "어순(주+동)과 시제 일치(was)를 확인하세요." },
+            { question: "No one knows for sure ________ the future of AI will look like.", translation: "AI의 미래가 어떤 모습일지 아무도 확실히 알지 못한다.", options: ["how", "what"], answer: 1, explanation: "look like 뒤의 목적어가 비었으므로 what이 정답입니다." },
+            { question: "Could you let me know whether ________ been changed?", translation: "일정이 변경되었는지 저에게 알려주실 수 있나요?", options: ["or not the schedule has", "the schedule has or not"], answer: 0, explanation: "whether는 바로 뒤에 or not을 쓸 수 있습니다." }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userChoices = [];
+        let answered = false;
+
+        function startQuiz() {
+            document.getElementById('lesson-section').classList.add('hidden');
+            document.getElementById('quiz-section').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            const q = quizData[currentQuestion];
+            document.getElementById('question-number').innerText = `Question ${currentQuestion + 1} / ${quizData.length}`;
+            document.getElementById('question-text').innerText = q.question;
+            document.getElementById('translation-text').innerText = q.translation;
+            document.getElementById('progress-bar').style.width = `${(currentQuestion / quizData.length) * 100}%`;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const b = document.createElement('button');
+                b.className = 'option-btn w-full text-left p-5 rounded-2xl border-2 border-slate-200 font-semibold text-slate-700 bg-white shadow-sm';
+                b.innerText = opt;
+                b.onclick = () => check(idx, b);
+                container.appendChild(b);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+        }
+
+        function check(idx, btn) {
+            if (answered) return;
+            answered = true;
+            userChoices[currentQuestion] = idx;
+            const q = quizData[currentQuestion];
+            const fb = document.getElementById('feedback');
+            if (idx === q.answer) {
+                score++;
+                btn.classList.add('correct');
+                document.getElementById('feedback-message').innerText = "정답입니다! ✨";
+                document.getElementById('feedback-message').className = "font-bold text-green-700 text-lg mb-2";
+            } else {
+                btn.classList.add('incorrect');
+                document.querySelectorAll('.option-btn')[q.answer].classList.add('correct');
+                document.getElementById('feedback-message').innerText = "아쉬워요! 확인해보세요. 🔎";
+                document.getElementById('feedback-message').className = "font-bold text-red-700 text-lg mb-2";
+            }
+            document.getElementById('explanation').innerText = `💡 Gems Insight: ${q.explanation}`;
+            fb.classList.remove('hidden');
+            document.getElementById('score-display').innerText = `SCORE: ${score * 10}`;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) showQuestion();
+            else showResult();
+        }
+
+        function showResult() {
+            document.getElementById('quiz-section').classList.add('hidden');
+            document.getElementById('result-section').classList.remove('hidden');
+            document.getElementById('final-score').innerText = `${score * 10} / 100`;
+            
+            const list = document.getElementById('wrong-answers-list');
+            list.innerHTML = '';
+            let hasWrong = false;
+
+            quizData.forEach((q, i) => {
+                if (userChoices[i] !== q.answer) {
+                    hasWrong = true;
+                    const card = document.createElement('div');
+                    card.className = 'bg-white p-5 rounded-2xl shadow border-l-4 border-red-400';
+                    card.innerHTML = `
+                        <p class="text-xs text-slate-400 font-bold mb-1">Q${i+1}. ${q.translation}</p>
+                        <p class="text-slate-800 font-bold mb-2">${q.question.replace('________', '<span class="text-red-500 underline">' + q.options[userChoices[i]] + '</span>')}</p>
+                        <p class="text-sm text-green-600 font-bold">✅ 정답: ${q.options[q.answer]}</p>
+                        <p class="text-xs text-slate-500 mt-2 bg-slate-50 p-2 rounded italic">${q.explanation}</p>
+                    `;
+                    list.appendChild(card);
+                }
+            });
+
+            if(!hasWrong) {
+                list.innerHTML = '<div class="text-center py-10 bg-white rounded-2xl shadow font-bold text-indigo-600">축하합니다! 오답이 없습니다. 🎉</div>';
+            }
+            
+            document.getElementById('result-message').innerText = score === 10 ? "완벽합니다! 마스터 등극!" : "오답 노트를 통해 부족한 부분을 보충해보세요.";
+        }
+    </script>
+</body>
+</html>
